@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="黑五購物車你需要什麼？結合 Tinder 快篩滑卡與 Gymshark 風格願望清單，幫你理性挑選真正需要的黑五商品。" />
+  <title>BLACKOUT // 黑五購物車你需要什麼</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+
+  <!-- 430px 手機 App 專屬外框 -->
+  <div class="app-frame">
+    <!-- 頂部 BLACKOUT 標題列 -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">BF</span>
+          <div class="brand-text">
+            <span class="brand-eyebrow">BLACKOUT</span>
+            <span class="brand-name">黑五購物車</span>
+          </div>
+        </div>
+
+        <nav class="topbar-actions" aria-label="頂部快速操作">
+          <button type="button" class="btn-icon-text" id="btn-reset" title="重置為預設範例資料">
+            重置
+          </button>
+          <button type="button" class="btn-icon-text" id="btn-open-shopee-import" title="上傳蝦皮購物車截圖自動辨識匯入">
+            截圖匯入
+          </button>
+          <button type="button" class="btn btn-solid btn-xs" id="btn-open-add">
+            ＋ 新增
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="app-main">
+      <!-- ================================================================
+           分頁 1：HOME — 快篩模式 × 預算儀表板 × 決策總覽
+           ================================================================ -->
+      <section id="view-home" class="app-view" aria-labelledby="home-heading">
+        <!-- Home 內部雙模式切換條：快篩模式 / 決策總覽 -->
+        <div class="home-subtabs-wrap">
+          <div class="home-subtabs" role="tablist" aria-label="Home 功能切換">
+            <button
+              type="button"
+              role="tab"
+              class="home-subtab is-active"
+              id="subtab-home-swipe"
+              aria-selected="true"
+              aria-controls="home-swipe-panel"
+            >
+              <span>快篩模式</span>
+              <span class="subtab-pill" id="home-swipe-pill">0</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="home-subtab"
+              id="subtab-home-overview"
+              aria-selected="false"
+              aria-controls="home-overview-panel"
+            >
+              <span>決策總覽</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Home 子面板 A：Tinder 左滑右滑快篩卡片堆 -->
+        <div id="home-swipe-panel" class="home-subpanel" role="tabpanel" aria-labelledby="subtab-home-swipe">
+          <div class="swipe-header-bar">
+            <div>
+              <p class="section-eyebrow">SWIPE TRIAGE</p>
+              <h1 class="swipe-title" id="home-heading">滑卡快篩你需要什麼</h1>
+            </div>
+            <div class="swipe-counter-box">
+              <span class="swipe-remaining" id="swipe-remaining-text">剩餘 0 張</span>
+              <span class="swipe-session-stats" id="swipe-session-stats">保留 0 · 淘汰 0</span>
+            </div>
+          </div>
+
+          <p class="swipe-instruction">
+            左滑「DROP 淘汰」・右滑「WISH 留進願望清單」（支援滑鼠拖曳／觸控滑動／← → 鍵）
+          </p>
+
+          <div class="swipe-stage">
+            <div class="swipe-deck" id="swipe-deck" tabindex="0" aria-label="待快篩商品卡片堆">
+              <!-- 卡片由 script.js 動態渲染 -->
+            </div>
+
+            <div class="swipe-done-state" id="swipe-done-state" hidden>
+              <p class="done-kicker">TRIAGE COMPLETE</p>
+              <h2 class="done-title">本輪商品已全部快篩完畢</h2>
+              <p class="done-desc" id="swipe-done-summary">
+                已篩選完成，現在前往 Wishlist 挑選要結帳的黑五購物袋！
+              </p>
+              <div class="done-actions">
+                <button type="button" class="btn btn-accent" id="btn-goto-wishlist">
+                  前往 Wishlist 挑選購物車 →
+                </button>
+                <button type="button" class="btn btn-outline" id="btn-refill-swipe">
+                  重新載入預設快篩卡組
+                </button>
+                <button type="button" class="btn btn-text" id="btn-swipe-open-shopee">
+                  或上傳蝦皮購物車截圖繼續匯入
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="swipe-controls" id="swipe-controls">
+            <button
+              type="button"
+              class="swipe-action-btn swipe-action-btn--drop"
+              id="btn-swipe-drop"
+              aria-label="向左放棄此商品 (DROP)"
+              title="淘汰 (鍵盤 ←)"
+            >
+              <span class="action-symbol" aria-hidden="true">✕</span>
+              <span class="action-label">DROP</span>
+            </button>
+
+            <button
+              type="button"
+              class="swipe-undo-btn"
+              id="btn-swipe-undo"
+              aria-label="復原上一張滑卡"
+              title="復原上一張"
+            >
+              <span aria-hidden="true">↺</span>
+              <span>UNDO</span>
+            </button>
+
+            <button
+              type="button"
+              class="swipe-action-btn swipe-action-btn--wish"
+              id="btn-swipe-wish"
+              aria-label="向右留進願望清單 (WISH)"
+              title="留進願望清單 (鍵盤 →)"
+            >
+              <span class="action-symbol" aria-hidden="true">♥</span>
+              <span class="action-label">WISH</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Home 子面板 B：黑五預算儀表板 + 蝦皮快速匯入 + 下單決策小提醒 -->
+        <div id="home-overview-panel" class="home-subpanel" role="tabpanel" aria-labelledby="subtab-home-overview" hidden>
+          <section class="hero-blackout" aria-labelledby="dashboard-heading">
+            <div class="hero-inner">
+              <div class="hero-copy">
+                <p class="hero-kicker">BLACKOUT // RATIONAL DASHBOARD</p>
+                <h2 class="hero-title" id="dashboard-heading">WHAT DO YOU ACTUALLY NEED?</h2>
+                <p class="hero-subtitle">集中檢視黑五預算上限、預估省下金額與理性購買比例。</p>
+              </div>
+
+              <div class="hero-budget-panel">
+                <div class="budget-control">
+                  <label for="budget-input" class="budget-label">預算上限 (NT$)</label>
+                  <input
+                    id="budget-input"
+                    type="number"
+                    min="0"
+                    step="500"
+                    inputmode="numeric"
+                    class="budget-input"
+                    aria-describedby="budget-status-text"
+                  />
+                </div>
+                <div class="budget-meter" aria-hidden="true">
+                  <div class="budget-meter-fill" id="budget-meter-fill"></div>
+                </div>
+                <div class="budget-presets" id="budget-presets" role="group" aria-label="快速設定預算">
+                  <button type="button" class="budget-preset-btn" data-budget="5000">$5,000</button>
+                  <button type="button" class="budget-preset-btn" data-budget="10000">$10,000</button>
+                  <button type="button" class="budget-preset-btn" data-budget="15000">$15,000</button>
+                  <button type="button" class="budget-preset-btn" data-budget="30000">$30,000</button>
+                </div>
+                <p class="hero-budget-meta" id="budget-status-text">尚未設定預算</p>
+              </div>
+
+              <div class="kpi-grid">
+                <article class="kpi-card">
+                  <span class="kpi-index">01 / IN BAG</span>
+                  <div class="kpi-value" id="stat-cart-count">0 件</div>
+                  <p class="kpi-meta" id="stat-cart-breakdown">共 0 件願望商品</p>
+                </article>
+
+                <article class="kpi-card">
+                  <span class="kpi-index">02 / EST. TOTAL</span>
+                  <div class="kpi-value" id="stat-total-price">NT$ 0</div>
+                  <p class="kpi-meta">購物袋預估金額</p>
+                </article>
+
+                <article class="kpi-card kpi-card--savings">
+                  <span class="kpi-index">03 / SAVED</span>
+                  <div class="kpi-value text-savings" id="stat-total-savings">NT$ 0</div>
+                  <p class="kpi-meta" id="stat-discount-rate">平均折扣 0%</p>
+                </article>
+
+                <article class="kpi-card">
+                  <span class="kpi-index">04 / NEED RATIO</span>
+                  <div class="kpi-value" id="stat-rational-rate">100%</div>
+                  <p class="kpi-meta" id="stat-risk-summary">無高風險品項</p>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <div class="overview-content">
+            <section class="shopee-callout" aria-label="截圖匯入蝦皮商品">
+              <div class="shopee-callout-text">
+                <span class="shopee-tag">SCREENSHOT OCR</span>
+                <p>上傳手機蝦皮購物車截圖，即可自動辨識品名與價格。</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-banner-shopee-import">
+                截圖匯入蝦皮
+              </button>
+            </section>
+
+            <section class="decision-section" aria-labelledby="decision-heading">
+              <div class="decision-header">
+                <div>
+                  <p class="section-eyebrow">PRE-CHECKOUT AUDIT</p>
+                  <h2 id="decision-heading">黑五下單決策小提醒</h2>
+                </div>
+                <div class="decision-quick-actions" id="decision-quick-actions">
+                  <button type="button" class="chip" data-quick-filter="unchecked">
+                    未比價 (<span id="count-unchecked">0</span>)
+                  </button>
+                  <button type="button" class="chip" data-quick-filter="hasAlternative">
+                    替代品 (<span id="count-alternative">0</span>)
+                  </button>
+                  <button type="button" class="chip" data-quick-filter="wantInCart">
+                    車內想買 (<span id="count-want-cart">0</span>)
+                  </button>
+                </div>
+              </div>
+
+              <div class="alerts-list" id="decision-alerts" aria-live="polite"></div>
+
+              <details class="checklist-card" open>
+                <summary class="checklist-head">
+                  <div>
+                    <span class="checklist-eyebrow">PROTOCOL</span>
+                    <h3>下單前 4 步驟冷靜檢查</h3>
+                  </div>
+                  <span class="checklist-progress" id="checklist-progress">0 / 4</span>
+                </summary>
+                <ul class="checklist-items" id="prebuy-checklist">
+                  <li>
+                    <label class="check-row">
+                      <input type="checkbox" data-check-id="history-price" />
+                      <span>已確認近 90 天歷史價格，非「先漲後降」</span>
+                    </label>
+                  </li>
+                  <li>
+                    <label class="check-row">
+                      <input type="checkbox" data-check-id="check-home" />
+                      <span>已盤點家中現有物品，無功能重疊替代品</span>
+                    </label>
+                  </li>
+                  <li>
+                    <label class="check-row">
+                      <input type="checkbox" data-check-id="shipping-tax" />
+                      <span>已計入運費、關稅、刷卡手續費與退貨成本</span>
+                    </label>
+                  </li>
+                  <li>
+                    <label class="check-row">
+                      <input type="checkbox" data-check-id="sleep-on-it" />
+                      <span>對「只是想買」品項已冷靜思考超過 24 小時</span>
+                    </label>
+                  </li>
+                </ul>
+              </details>
+            </section>
+
+            <!-- 資料備份與跨裝置移轉 -->
+            <section class="backup-card" aria-label="清單備份與還原">
+              <div>
+                <p class="checklist-eyebrow">DATA BACKUP</p>
+                <p class="backup-desc">將目前願望清單與快篩進度匯出成 JSON，可跨裝置還原不遺失。</p>
+              </div>
+              <div class="backup-actions">
+                <button type="button" class="btn btn-outline btn-xs" id="btn-export-json">匯出備份</button>
+                <label class="btn btn-outline btn-xs" for="import-json-input">
+                  <input id="import-json-input" type="file" accept=".json,application/json" class="visually-hidden" />
+                  <span>匯入還原</span>
+                </label>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           分頁 2：BAG — 黑五購物袋結算清單與預算試算
+           ================================================================ -->
+      <section id="view-bag" class="app-view" aria-labelledby="bag-heading" hidden>
+        <div class="bag-hero">
+          <div class="bag-hero-head">
+            <div>
+              <p class="hero-kicker">BLACKOUT BAG // CHECKOUT</p>
+              <h2 class="bag-title" id="bag-heading">黑五購物袋結算清單</h2>
+            </div>
+            <span class="bag-count-tag" id="bag-hero-count">0 ITEMS</span>
+          </div>
+
+          <div class="bag-summary-card">
+            <div class="bag-summary-row">
+              <div>
+                <span class="bag-metric-label">預估結帳總金額</span>
+                <strong class="bag-metric-value" id="bag-total-display">NT$ 0</strong>
+              </div>
+              <div class="bag-summary-right">
+                <span class="bag-metric-label">預估總共省下</span>
+                <strong class="bag-metric-saved" id="bag-saved-display">NT$ 0</strong>
+              </div>
+            </div>
+
+            <div class="bag-budget-box">
+              <div class="budget-control">
+                <label for="bag-budget-input" class="budget-label">調整預算上限 (NT$)</label>
+                <input
+                  id="bag-budget-input"
+                  type="number"
+                  min="0"
+                  step="500"
+                  inputmode="numeric"
+                  class="budget-input"
+                />
+              </div>
+              <div class="budget-meter" aria-hidden="true">
+                <div class="budget-meter-fill" id="bag-budget-meter-fill"></div>
+              </div>
+              <div class="budget-presets" id="bag-budget-presets" role="group" aria-label="快速設定預算">
+                <button type="button" class="budget-preset-btn" data-budget="5000">$5,000</button>
+                <button type="button" class="budget-preset-btn" data-budget="10000">$10,000</button>
+                <button type="button" class="budget-preset-btn" data-budget="15000">$15,000</button>
+                <button type="button" class="budget-preset-btn" data-budget="30000">$30,000</button>
+              </div>
+              <p class="hero-budget-meta" id="bag-budget-status-text">尚未設定預算</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bag-content">
+          <div id="bag-audit-strip" class="bag-audit-strip" hidden></div>
+          <div id="bag-list-container">
+            <!-- 由 script.js 依平台分組動態渲染 -->
+          </div>
+
+          <div class="bag-actions-bar">
+            <button type="button" class="btn btn-outline" id="btn-copy-cart">複製下單清單</button>
+            <button type="button" class="btn btn-solid" id="btn-bag-goto-wishlist">繼續挑選 Wishlist</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           分頁 3：WISHLIST — Gymshark 兩欄式商品網格與篩選
+           ================================================================ -->
+      <section id="view-wishlist" class="app-view" aria-labelledby="wishlist-page-heading" hidden>
+        <div class="wishlist-top-bar">
+          <div>
+            <p class="section-eyebrow">CURATED WISHLIST</p>
+            <h2 class="wishlist-page-title" id="wishlist-page-heading">願望清單精選</h2>
+          </div>
+          <button type="button" class="btn btn-outline btn-xs" id="btn-wishlist-goto-swipe">
+            前往滑卡快篩
+          </button>
+        </div>
+
+        <div class="wishlist-content">
+          <section class="controls-section" aria-labelledby="controls-heading">
+            <h3 id="controls-heading" class="visually-hidden">商品篩選、搜尋與排序</h3>
+
+            <div class="platform-tabs-wrap">
+              <div class="pill-row" id="platform-filters" role="group" aria-label="依來源平台篩選"></div>
+            </div>
+
+            <div class="filter-split">
+              <div class="segmented" role="group" aria-label="依購買必要性篩選" id="necessity-filters">
+                <button type="button" class="seg-btn is-active" data-necessity="all" aria-pressed="true">全部</button>
+                <button type="button" class="seg-btn" data-necessity="need" aria-pressed="false">真的需要</button>
+                <button type="button" class="seg-btn" data-necessity="want" aria-pressed="false">只是想買</button>
+              </div>
+
+              <div class="segmented" role="group" aria-label="依狀態篩選" id="status-filters">
+                <button type="button" class="seg-btn is-active" data-status="all" aria-pressed="true">全部</button>
+                <button type="button" class="seg-btn" data-status="in-cart" aria-pressed="false">已入購物袋</button>
+                <button type="button" class="seg-btn" data-status="not-in-cart" aria-pressed="false">觀望中</button>
+                <button type="button" class="seg-btn" data-status="needs-review" aria-pressed="false">待覆核</button>
+              </div>
+            </div>
+
+            <div class="search-sort-wrap">
+              <div class="search-box">
+                <label for="search-input" class="visually-hidden">搜尋願望清單商品</label>
+                <input
+                  id="search-input"
+                  type="search"
+                  placeholder="搜尋品名、備註..."
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="sort-box">
+                <label for="sort-select" class="visually-hidden">排序方式</label>
+                <select id="sort-select" class="select-control">
+                  <option value="default">預設順序</option>
+                  <option value="discount-desc">折扣 高→低</option>
+                  <option value="savings-desc">省最多</option>
+                  <option value="price-asc">價格 低→高</option>
+                  <option value="price-desc">價格 高→低</option>
+                  <option value="priority-desc">優先度</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="results-bar">
+              <p class="results-count" id="results-summary" aria-live="polite">顯示 0 / 0 項商品</p>
+              <button type="button" class="btn-link" id="btn-clear-filters" hidden>清除篩選</button>
+            </div>
+          </section>
+
+          <section class="wishlist-section" aria-labelledby="wishlist-grid-heading">
+            <h3 id="wishlist-grid-heading" class="visually-hidden">願望清單商品卡片列表</h3>
+            <div class="wishlist-grid" id="wishlist-grid"></div>
+
+            <div class="empty-state" id="empty-state" hidden>
+              <p class="empty-code">0 RESULTS</p>
+              <h3 id="empty-state-title">目前沒有符合篩選條件的商品</h3>
+              <p id="empty-state-desc">試著調整篩選條件，或回到 Home「快篩模式」右滑保留更多商品。</p>
+              <div class="empty-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-empty-clear">重設篩選</button>
+                <button type="button" class="btn btn-solid btn-sm" id="btn-empty-add">＋ 新增商品</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Gymshark 風格 3 格底部圖示導覽列 (Home / Bag / Wishlist) -->
+    <nav class="bottom-nav" aria-label="主分頁導覽列">
+      <button
+        type="button"
+        class="bottom-nav-btn is-active"
+        id="tab-home"
+        aria-pressed="true"
+      >
+        <span class="bottom-nav-icon-wrap">
+          <svg class="bottom-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Home</span>
+      </button>
+
+      <button
+        type="button"
+        class="bottom-nav-btn"
+        id="tab-bag"
+        aria-pressed="false"
+      >
+        <span class="bottom-nav-icon-wrap">
+          <svg class="bottom-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z" />
+            <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+          </svg>
+          <span class="bottom-nav-badge" id="nav-bag-count">0</span>
+        </span>
+        <span class="bottom-nav-label">Bag</span>
+      </button>
+
+      <button
+        type="button"
+        class="bottom-nav-btn"
+        id="tab-wishlist"
+        aria-pressed="false"
+      >
+        <span class="bottom-nav-icon-wrap">
+          <svg class="bottom-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 20.4s-7-4.5-9.2-8.7C1.1 8.5 2.7 4.8 6.4 4.2c2.1-.3 4.2.7 5.6 2.5 1.4-1.8 3.5-2.8 5.6-2.5 3.7.6 5.3 4.3 3.6 7.5C19 15.9 12 20.4 12 20.4Z" />
+          </svg>
+          <span class="bottom-nav-badge" id="nav-wishlist-count">0</span>
+        </span>
+        <span class="bottom-nav-label">Wishlist</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 新增 / 編輯商品 Modal -->
+  <dialog id="item-dialog" class="modal" closedby="any" aria-labelledby="item-dialog-title">
+    <form id="item-form" class="modal-card" novalidate>
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow" id="item-dialog-eyebrow">ADD ITEM</p>
+          <h2 id="item-dialog-title">新增願望清單商品</h2>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-item-dialog" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="field-id" />
+
+        <div class="form-grid">
+          <div class="form-field form-field--full" id="field-target-wrap">
+            <label for="field-target-mode">新增後放入位置</label>
+            <select id="field-target-mode" name="targetMode">
+              <option value="swipe">快篩模式（Home 滑卡堆，待滑卡決定）</option>
+              <option value="wishlist" selected>願望清單（Wishlist，直接納入清單）</option>
+            </select>
+          </div>
+
+          <div class="form-field form-field--full">
+            <label for="field-name">商品名稱 <span class="req">*</span></label>
+            <input
+              id="field-name"
+              name="name"
+              type="text"
+              required
+              maxlength="80"
+              placeholder="例如：Apple AirPods Pro 2 (USB-C)"
+            />
+            <span class="field-error" id="err-name" role="alert"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="field-platform">來源平台 <span class="req">*</span></label>
+            <input
+              id="field-platform"
+              name="platform"
+              type="text"
+              list="platform-datalist"
+              required
+              maxlength="30"
+              placeholder="選擇或輸入平台"
+            />
+            <datalist id="platform-datalist">
+              <option value="蝦皮購物"></option>
+              <option value="momo"></option>
+              <option value="Amazon"></option>
+              <option value="品牌官網"></option>
+              <option value="PChome"></option>
+              <option value="Coupang"></option>
+            </datalist>
+            <span class="field-error" id="err-platform" role="alert"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="field-category">商品分類</label>
+            <input
+              id="field-category"
+              name="category"
+              type="text"
+              list="category-datalist"
+              maxlength="24"
+              placeholder="例如：3C 數位"
+            />
+            <datalist id="category-datalist">
+              <option value="3C 數位"></option>
+              <option value="居家生活"></option>
+              <option value="美妝保養"></option>
+              <option value="服飾鞋包"></option>
+              <option value="運動健康"></option>
+              <option value="生活日用"></option>
+            </datalist>
+          </div>
+
+          <div class="form-field">
+            <label for="field-original-price">平時原價 (NT$) <span class="req">*</span></label>
+            <input
+              id="field-original-price"
+              name="originalPrice"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              required
+              placeholder="7490"
+            />
+            <span class="field-error" id="err-original-price" role="alert"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="field-bf-price">黑五預估價 (NT$) <span class="req">*</span></label>
+            <input
+              id="field-bf-price"
+              name="bfPrice"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              required
+              placeholder="5990"
+            />
+            <span class="field-error" id="err-bf-price" role="alert"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="field-necessity">購買必要性</label>
+            <select id="field-necessity" name="necessity">
+              <option value="need">真的需要</option>
+              <option value="want">只是想買</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="field-priority">購買優先度</label>
+            <select id="field-priority" name="priority">
+              <option value="high">高優先</option>
+              <option value="medium" selected>中優先</option>
+              <option value="low">低優先</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="field-price-check">比價狀態</label>
+            <select id="field-price-check" name="priceCheckStatus">
+              <option value="checked">已比價確認真優惠</option>
+              <option value="tracking">比價觀察中</option>
+              <option value="unchecked">尚未比價</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="field-emoji">無圖示代號 (選填)</label>
+            <input
+              id="field-emoji"
+              name="emoji"
+              type="text"
+              maxlength="4"
+              placeholder="🎧"
+            />
+          </div>
+
+          <div class="form-field form-field--full">
+            <label for="field-url">商品連結 (選填)</label>
+            <input
+              id="field-url"
+              name="url"
+              type="url"
+              placeholder="https://shopee.tw/..."
+            />
+            <span class="field-hint" id="url-detect-hint">貼上包含 shopee.tw 的網址，將自動切換平台為「蝦皮購物」並嘗試擷取商品名稱</span>
+            <span class="field-error" id="err-url" role="alert"></span>
+          </div>
+
+          <div class="form-field form-field--full">
+            <div class="textarea-label-row">
+              <label for="field-image">商品圖片網址或相簿選圖 (選填)</label>
+              <label class="btn-link" for="field-image-file">
+                <input id="field-image-file" type="file" accept="image/*" class="visually-hidden" />
+                <span>從相簿選圖</span>
+              </label>
+            </div>
+            <input
+              id="field-image"
+              name="image"
+              type="text"
+              placeholder="https://... 或點右上角「從相簿選圖」"
+            />
+            <span class="field-error" id="err-image" role="alert"></span>
+          </div>
+
+          <div class="form-field form-field--full">
+            <label for="field-note">下單決策備註 (選填)</label>
+            <textarea
+              id="field-note"
+              name="note"
+              rows="2"
+              maxlength="200"
+              placeholder="記錄歷史低價、規格尺寸或下單理由..."
+            ></textarea>
+          </div>
+
+          <div class="form-toggles form-field--full">
+            <label class="toggle-chip" id="field-incart-wrap">
+              <input id="field-in-cart" name="inCart" type="checkbox" checked />
+              <span>直接加入黑五購物袋</span>
+            </label>
+            <label class="toggle-chip">
+              <input id="field-has-alternative" name="hasAlternative" type="checkbox" />
+              <span>手邊已有功能重疊的替代品</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-text" id="btn-cancel-item-dialog">取消</button>
+        <button type="submit" class="btn btn-solid" id="btn-submit-item">儲存商品</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 截圖辨識匯入蝦皮商品 Modal -->
+  <dialog id="shopee-import-dialog" class="modal" closedby="any" aria-labelledby="shopee-dialog-title">
+    <form id="shopee-import-form" class="modal-card" novalidate>
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">SCREENSHOT OCR IMPORT</p>
+          <h2 id="shopee-dialog-title">截圖辨識匯入蝦皮商品</h2>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-shopee-dialog" aria-label="關閉截圖匯入視窗">✕</button>
+      </div>
+
+      <div class="modal-body shopee-modal-body">
+        <div class="shopee-guide-box">
+          <p>從手機相簿選擇或上傳「<strong>蝦皮購物車截圖</strong>」，系統會自動辨識圖中品名與 <code>$</code> 價格（辨識後也可直接微調內容）。</p>
+        </div>
+
+        <div class="ocr-upload-area">
+          <div class="textarea-label-row">
+            <span class="ocr-label-title">上傳購物車截圖 <span class="req">*</span></span>
+            <button type="button" class="btn-link" id="btn-fill-shopee-demo">使用示範截圖測試</button>
+          </div>
+
+          <label class="ocr-dropzone" for="shopee-screenshot-input" id="shopee-dropzone">
+            <input
+              id="shopee-screenshot-input"
+              type="file"
+              accept="image/*"
+              class="visually-hidden"
+            />
+            <span class="ocr-dropzone-cta">選擇手機截圖 / 拖放圖片至此</span>
+            <span class="ocr-dropzone-sub">支援 PNG、JPG、WebP（純瀏覽器端辨識，圖片不會上傳伺服器）</span>
+          </label>
+
+          <div class="ocr-shot-preview" id="shopee-shot-preview-wrap" hidden>
+            <img id="shopee-shot-preview" alt="已選擇的蝦皮購物車截圖預覽" />
+            <button type="button" class="btn btn-outline btn-xs ocr-clear-btn" id="btn-clear-shot">更換圖片</button>
+          </div>
+
+          <div class="ocr-progress-wrap" id="shopee-ocr-progress-wrap" hidden>
+            <div class="ocr-progress-head">
+              <span id="shopee-ocr-status">準備辨識截圖中...</span>
+              <span id="shopee-ocr-percent">0%</span>
+            </div>
+            <div class="ocr-progress-bar">
+              <div class="ocr-progress-fill" id="shopee-ocr-progress-fill"></div>
+            </div>
+          </div>
+
+          <span class="field-error" id="err-shopee-ocr" role="alert"></span>
+        </div>
+
+        <div class="shopee-options-row">
+          <div class="form-field">
+            <label for="shopee-target-mode">匯入後處理方式</label>
+            <select id="shopee-target-mode">
+              <option value="swipe" selected>送入「快篩模式」左右滑卡決定</option>
+              <option value="wishlist">直接加入「Wishlist」願望清單</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="shopee-default-necessity">預設必要性</label>
+            <select id="shopee-default-necessity">
+              <option value="want" selected>只是想買</option>
+              <option value="need">真的需要</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="toggle-chip" id="shopee-incart-wrap">
+          <input id="shopee-default-incart" type="checkbox" />
+          <span>同時預選加入黑五購物袋（僅直接匯入清單時生效）</span>
+        </label>
+
+        <div class="shopee-preview-box" id="shopee-preview-box" aria-live="polite">
+          <div class="shopee-preview-head">
+            <span class="shopee-preview-title">OCR RECOGNIZED ITEMS</span>
+            <div class="shopee-preview-actions">
+              <span class="shopee-preview-count" id="shopee-preview-count">尚未辨識商品</span>
+              <button type="button" class="btn-link" id="btn-add-ocr-row">＋ 手動補一筆</button>
+            </div>
+          </div>
+          <ul class="shopee-preview-list" id="shopee-preview-list"></ul>
+        </div>
+
+        <details class="ocr-raw-details" id="shopee-ocr-raw-details" hidden>
+          <summary>檢視 OCR 原始辨識文字（若漏抓品項可對照補筆）</summary>
+          <pre id="shopee-ocr-raw-text" class="ocr-raw-text"></pre>
+        </details>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-text" id="btn-cancel-shopee-dialog">取消</button>
+        <button type="submit" class="btn btn-accent" id="btn-confirm-shopee-import">確認匯入清單</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 重置確認 Modal -->
+  <dialog id="reset-dialog" class="modal modal--compact" closedby="any" aria-labelledby="reset-dialog-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">CONFIRM RESET</p>
+          <h2 id="reset-dialog-title">重置為預設快篩與願望清單？</h2>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-reset-dialog" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text">
+          這會重置瀏覽器 <code>localStorage</code> 中的「快篩卡片堆（10 筆）」與「願望清單（4 筆）」為 <code>data.js</code> 預設狀態。
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="btn-cancel-reset">保留目前資料</button>
+        <button type="button" class="btn btn-accent" id="btn-confirm-reset">確定重置</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast 通知列（支援刪除復原） -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
